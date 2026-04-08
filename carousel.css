@@ -1,0 +1,132 @@
+import { Link } from "react-router";
+import { MapPin, Phone, Navigation, Clock, ArrowLeft, Hospital } from "lucide-react";
+import { AuroraBackground } from "../components/AuroraBackground";
+import { GlowButton, GlowCard } from "../components/GlowButton";
+import { StaggerContainer, StaggerItem } from "../components/AnimatedSection";
+
+export function ElderlyMapPage() {
+  const hospitals = [
+    {
+      id: 1,
+      name: "朝阳医院",
+      distance: "1.2公里",
+      address: "朝阳区建国路123号",
+      phone: "010-12345678",
+      emergency: true,
+      hours: "24小时",
+    },
+    {
+      id: 2,
+      name: "社区卫生中心",
+      distance: "0.8公里",
+      address: "朝阳区大望路88号",
+      phone: "010-87654321",
+      emergency: false,
+      hours: "8:00-18:00",
+    },
+    {
+      id: 3,
+      name: "中心医院",
+      distance: "2.5公里",
+      address: "朝阳区工体北路50号",
+      phone: "010-11223344",
+      emergency: true,
+      hours: "24小时",
+    },
+  ];
+
+  return (
+    <AuroraBackground>
+      <div className="min-h-screen">
+        {/* Header */}
+        <header className="backdrop-blur-xl bg-white/40 border-b border-white/20 shadow-lg sticky top-0 z-50">
+          <div className="container mx-auto px-6 py-4">
+            <div className="flex items-center justify-between">
+              <Link to="/elderly">
+                <GlowButton variant="secondary" size="md">
+                  <ArrowLeft className="size-5" />
+                  <span className="text-lg">返回</span>
+                </GlowButton>
+              </Link>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+                查找医院
+              </h1>
+              <div className="w-32"></div>
+            </div>
+          </div>
+        </header>
+
+        <div className="container mx-auto px-6 py-8 max-w-4xl">
+          {/* Map Placeholder */}
+          <GlowCard className="backdrop-blur-xl bg-white/40 border border-white/20 p-8 mb-6" glowColor="rgba(20, 184, 166, 0.3)">
+            <div className="bg-gradient-to-br from-teal-100 to-cyan-100 rounded-2xl h-80 flex items-center justify-center">
+              <div className="text-center">
+                <MapPin className="size-20 text-teal-600 mx-auto mb-4" />
+                <p className="text-2xl text-gray-700 font-medium">地图加载中...</p>
+                <p className="text-lg text-gray-600 mt-2">显示附近的医院位置</p>
+              </div>
+            </div>
+          </GlowCard>
+
+          {/* Hospital List */}
+          <StaggerContainer className="space-y-4">
+            {hospitals.map((hospital, index) => (
+              <StaggerItem key={hospital.id} animation="slideUp">
+                <GlowCard className="backdrop-blur-xl bg-white/40 border border-white/20 p-6" glowColor="rgba(20, 184, 166, 0.3)">
+                  <div className="flex items-start gap-5">
+                    {/* Icon */}
+                    <div className={`size-16 bg-gradient-to-br ${hospital.emergency ? 'from-red-500 to-rose-600' : 'from-blue-500 to-indigo-600'} rounded-2xl flex items-center justify-center flex-shrink-0`}>
+                      <Hospital className="size-9 text-white" />
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h3 className="text-2xl font-bold text-gray-900 mb-1">{hospital.name}</h3>
+                          <div className="flex items-center gap-2 text-teal-600 font-medium text-lg">
+                            <Navigation className="size-5" />
+                            距离 {hospital.distance}
+                          </div>
+                        </div>
+                        {hospital.emergency && (
+                          <span className="px-4 py-2 bg-red-100 text-red-700 text-sm font-bold rounded-xl border border-red-200">
+                            急诊
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2 mb-4">
+                        <div className="flex items-center gap-2 text-gray-700 text-lg">
+                          <MapPin className="size-5 text-gray-500" />
+                          {hospital.address}
+                        </div>
+                        <div className="flex items-center gap-2 text-gray-700 text-lg">
+                          <Clock className="size-5 text-gray-500" />
+                          {hospital.hours}
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <a href={`tel:${hospital.phone}`} className="flex-1">
+                          <GlowButton variant="primary" size="lg" className="w-full">
+                            <Phone className="size-6" />
+                            <span className="text-xl">{hospital.phone}</span>
+                          </GlowButton>
+                        </a>
+                        <GlowButton variant="secondary" size="lg">
+                          <Navigation className="size-6" />
+                          <span className="text-xl">导航</span>
+                        </GlowButton>
+                      </div>
+                    </div>
+                  </div>
+                </GlowCard>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
+      </div>
+    </AuroraBackground>
+  );
+}

@@ -1,0 +1,448 @@
+import { useState, useEffect } from "react";
+import { 
+  Activity, Heart, Zap, Thermometer, Wind, Moon, TrendingUp, AlertTriangle,
+  CheckCircle, Bluetooth, Watch, Wifi, Battery, RefreshCw, Calendar, BarChart3, PieChart
+} from "lucide-react";
+import { LineChart, Line, BarChart, Bar, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from "recharts";
+import { AnimatedSection, StaggerContainer, StaggerItem } from "../components/AnimatedSection";
+import { GlowButton, GlowCard } from "../components/GlowButton";
+
+export function HealthMonitor() {
+  const [isConnected, setIsConnected] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
+
+  // 模拟实时数据更新
+  const [heartRate, setHeartRate] = useState(72);
+  const [bloodOxygen, setBloodOxygen] = useState(98);
+  const [temperature, setTemperature] = useState(36.5);
+  const [steps, setSteps] = useState(6543);
+
+  useEffect(() => {
+    if (isConnected) {
+      const interval = setInterval(() => {
+        setHeartRate(prev => Math.max(60, Math.min(100, prev + (Math.random() - 0.5) * 4)));
+        setBloodOxygen(prev => Math.max(95, Math.min(100, prev + (Math.random() - 0.5) * 1)));
+        setTemperature(prev => Math.max(36, Math.min(37.5, prev + (Math.random() - 0.5) * 0.2)));
+        setSteps(prev => prev + Math.floor(Math.random() * 5));
+      }, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [isConnected]);
+
+  const handleConnect = (deviceName: string) => {
+    setIsConnecting(true);
+    setSelectedDevice(deviceName);
+    setTimeout(() => {
+      setIsConnected(true);
+      setIsConnecting(false);
+    }, 2000);
+  };
+
+  const handleDisconnect = () => {
+    setIsConnected(false);
+    setSelectedDevice(null);
+  };
+
+  const devices = [
+    { name: "小米手环 7", icon: Watch, battery: 85, status: "可用", features: ["心率", "血氧", "步数", "睡眠"] },
+    { name: "华为智能手表", icon: Watch, battery: 92, status: "可用", features: ["心率", "血氧", "体温", "压力"] },
+    { name: "Apple Watch", icon: Watch, battery: 78, status: "可用", features: ["心率", "血氧", "ECG", "摔倒检测"] },
+  ];
+
+  const healthMetrics = [
+    {
+      label: "心率", value: isConnected ? Math.round(heartRate) : "--", unit: "bpm",
+      icon: Heart, color: "text-red-500", bgColor: "bg-red-50", gradient: "from-red-500 to-pink-600",
+      status: isConnected && heartRate > 60 && heartRate < 100 ? "normal" : "warning",
+      range: "60-100"
+    },
+    {
+      label: "血氧", value: isConnected ? Math.round(bloodOxygen) : "--", unit: "%",
+      icon: Wind, color: "text-blue-500", bgColor: "bg-blue-50", gradient: "from-blue-500 to-cyan-600",
+      status: isConnected && bloodOxygen >= 95 ? "normal" : "warning",
+      range: "95-100"
+    },
+    {
+      label: "体温", value: isConnected ? temperature.toFixed(1) : "--", unit: "°C",
+      icon: Thermometer, color: "text-orange-500", bgColor: "bg-orange-50", gradient: "from-orange-500 to-red-500",
+      status: isConnected && temperature >= 36 && temperature <= 37.3 ? "normal" : "warning",
+      range: "36.0-37.3"
+    },
+    {
+      label: "步数", value: isConnected ? steps.toLocaleString() : "--", unit: "步",
+      icon: Activity, color: "text-green-500", bgColor: "bg-green-50", gradient: "from-green-500 to-emerald-600",
+      status: "normal",
+      range: "目标: 10,000"
+    },
+  ];
+
+  // 本周健康数据
+  const weeklyData = [
+    { day: "周一", heartRate: 68, steps: 8234, sleep: 7.2, bloodOxygen: 98 },
+    { day: "周二", heartRate: 72, steps: 9567, sleep: 6.8, bloodOxygen: 97 },
+    { day: "周三", heartRate: 70, steps: 7890, sleep: 7.5, bloodOxygen: 98 },
+    { day: "周四", heartRate: 71, steps: 10234, sleep: 7.0, bloodOxygen: 97 },
+    { day: "周五", heartRate: 69, steps: 8765, sleep: 6.5, bloodOxygen: 98 },
+    { day: "周六", heartRate: 73, steps: 11543, sleep: 8.2, bloodOxygen: 98 },
+    { day: "周日", heartRate: 72, steps: 6543, sleep: 8.5, bloodOxygen: 97 },
+  ];
+
+  // 本月数据对比
+  const monthlyComparison = [
+    { metric: "心率", current: 71, target: 75, max: 100 },
+    { metric: "血氧", current: 98, target: 95, max: 100 },
+    { metric: "睡眠", current: 7.4, target: 8, max: 10 },
+    { metric: "步数", current: 8968, target: 10000, max: 15000 },
+    { metric: "运动", current: 4, target: 5, max: 7 },
+  ];
+
+  // 健康雷达图数据
+  const radarData = [
+    { metric: "心血管", value: 85, fullMark: 100 },
+    { metric: "睡眠质量", value: 78, fullMark: 100 },
+    { metric: "运动量", value: 72, fullMark: 100 },
+    { metric: "压力水平", value: 65, fullMark: 100 },
+    { metric: "饮食营养", value: 80, fullMark: 100 },
+  ];
+
+  // 历史趋势数据（过去30天）
+  const trendData = Array.from({ length: 30 }, (_, i) => ({
+    date: `${i + 1}日`,
+    heartRate: 70 + Math.sin(i / 3) * 5 + Math.random() * 3,
+    bloodOxygen: 97 + Math.random() * 2,
+    steps: 8000 + Math.random() * 4000,
+  }));
+
+  return (
+    <div className="min-h-screen p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <AnimatedSection animation="blur">
+          <div className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl p-8 shadow-2xl">
+            <div className="flex items-center gap-4">
+              <div className="size-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center">
+                <Activity className="size-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+                  智能健康监测
+                </h1>
+                <p className="text-lg text-gray-600">连接智能设备，实时监测身体健康状况</p>
+              </div>
+            </div>
+          </div>
+        </AnimatedSection>
+
+        {!isConnected ? (
+          /* Device Connection Section */
+          <div className="space-y-6">
+            <AnimatedSection animation="slideUp" delay={0.1}>
+              <div className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl p-8 shadow-xl">
+                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                  <Bluetooth className="size-6 text-teal-600" />
+                  连接智能设备
+                </h2>
+                <StaggerContainer className="space-y-4">
+                  {devices.map((device) => {
+                    const Icon = device.icon;
+                    return (
+                      <StaggerItem key={device.name} animation="slideRight">
+                        <GlowCard className="p-6" glowColor="rgba(20, 184, 166, 0.3)">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className="size-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center">
+                                <Icon className="size-8 text-white" />
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-lg">{device.name}</h3>
+                                <div className="flex items-center gap-3 text-sm text-gray-600">
+                                  <Battery className="size-4" />
+                                  <span>{device.battery}%</span>
+                                  <span className="text-green-600">• {device.status}</span>
+                                </div>
+                                <div className="flex gap-1 mt-1">
+                                  {device.features.map((feature, idx) => (
+                                    <span key={idx} className="text-xs bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full">
+                                      {feature}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                            <GlowButton
+                              variant="primary"
+                              onClick={() => handleConnect(device.name)}
+                              disabled={isConnecting && selectedDevice === device.name}
+                            >
+                              {isConnecting && selectedDevice === device.name ? (
+                                <>
+                                  <RefreshCw className="size-4 animate-spin" />
+                                  连接中...
+                                </>
+                              ) : (
+                                <>
+                                  <Wifi className="size-4" />
+                                  连接
+                                </>
+                              )}
+                            </GlowButton>
+                          </div>
+                        </GlowCard>
+                      </StaggerItem>
+                    );
+                  })}
+                </StaggerContainer>
+              </div>
+            </AnimatedSection>
+
+            {/* Features */}
+            <StaggerContainer className="grid md:grid-cols-3 gap-6">
+              {[
+                { icon: Heart, title: "实时监测", desc: "24小时连续监测心率、血氧等健康指标", color: "from-red-500 to-pink-600" },
+                { icon: AlertTriangle, title: "异常预警", desc: "检测到异常数据立即发送预警通知", color: "from-yellow-500 to-orange-600" },
+                { icon: TrendingUp, title: "数据分析", desc: "长期追踪健康趋势，生成健康报告", color: "from-teal-500 to-cyan-600" },
+              ].map((feature, index) => {
+                const Icon = feature.icon;
+                return (
+                  <StaggerItem key={index} animation="scale">
+                    <GlowCard className="p-6 text-center" glowColor="rgba(20, 184, 166, 0.3)">
+                      <div className={`size-16 bg-gradient-to-br ${feature.color} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                        <Icon className="size-8 text-white" />
+                      </div>
+                      <h3 className="font-bold text-lg mb-2">{feature.title}</h3>
+                      <p className="text-sm text-gray-600">{feature.desc}</p>
+                    </GlowCard>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerContainer>
+          </div>
+        ) : (
+          /* Connected Dashboard */
+          <div className="space-y-8">
+            {/* Connection Status */}
+            <AnimatedSection animation="slideUp" delay={0.1}>
+              <div className="backdrop-blur-xl bg-gradient-to-r from-green-500 to-emerald-600 border border-white/20 rounded-2xl p-6 shadow-xl text-white">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="size-16 bg-white/20 rounded-full flex items-center justify-center animate-pulse">
+                      <CheckCircle className="size-8" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold mb-1">已连接: {selectedDevice}</h3>
+                      <p className="text-sm opacity-90">实时同步健康数据中...</p>
+                    </div>
+                  </div>
+                  <GlowButton
+                    variant="secondary"
+                    onClick={handleDisconnect}
+                    className="bg-white/20 backdrop-blur-md border border-white/30 hover:bg-white/30"
+                  >
+                    断开连接
+                  </GlowButton>
+                </div>
+              </div>
+            </AnimatedSection>
+
+            {/* Real-time Health Metrics */}
+            <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {healthMetrics.map((metric) => {
+                const Icon = metric.icon;
+                return (
+                  <StaggerItem key={metric.label} animation="blur">
+                    <GlowCard className="p-6" glowColor="rgba(20, 184, 166, 0.3)">
+                      <div className={`size-12 ${metric.bgColor} rounded-xl flex items-center justify-center mb-4 animate-pulse`}>
+                        <Icon className={`size-6 ${metric.color}`} />
+                      </div>
+                      <div className="text-sm text-gray-600 mb-1">{metric.label}</div>
+                      <div className="flex items-baseline gap-2 mb-2">
+                        <span className="text-3xl font-bold animate-pulse">{metric.value}</span>
+                        <span className="text-sm text-gray-500">{metric.unit}</span>
+                      </div>
+                      <div className="text-xs text-gray-500 mb-2">正常: {metric.range}</div>
+                      <div className={`w-full h-1 rounded-full overflow-hidden ${metric.bgColor}`}>
+                        <div className={`h-full bg-gradient-to-r ${metric.gradient} animate-pulse`} style={{ width: "75%" }}></div>
+                      </div>
+                      {metric.status === "normal" && (
+                        <div className="mt-2 text-xs text-green-600 flex items-center gap-1">
+                          <CheckCircle className="size-3" /> 正常
+                        </div>
+                      )}
+                    </GlowCard>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerContainer>
+
+            {/* Charts Row 1 - Weekly Trends */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <AnimatedSection animation="slideRight" delay={0.2}>
+                <GlowCard className="p-6" glowColor="rgba(239, 68, 68, 0.3)">
+                  <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                    <Heart className="size-5 text-red-500" />
+                    本周心率趋势
+                  </h3>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <AreaChart data={weeklyData}>
+                      <defs>
+                        <linearGradient id="heartGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#ef4444" stopOpacity={0.1}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="day" stroke="#6b7280" />
+                      <YAxis stroke="#6b7280" domain={[60, 80]} />
+                      <Tooltip contentStyle={{ backgroundColor: "rgba(255,255,255,0.9)", borderRadius: "12px", border: "none" }} />
+                      <Area type="monotone" dataKey="heartRate" stroke="#ef4444" fill="url(#heartGradient)" strokeWidth={3} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </GlowCard>
+              </AnimatedSection>
+
+              <AnimatedSection animation="slideLeft" delay={0.2}>
+                <GlowCard className="p-6" glowColor="rgba(34, 197, 94, 0.3)">
+                  <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                    <Activity className="size-5 text-green-500" />
+                    本周步数统计
+                  </h3>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={weeklyData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="day" stroke="#6b7280" />
+                      <YAxis stroke="#6b7280" />
+                      <Tooltip contentStyle={{ backgroundColor: "rgba(255,255,255,0.9)", borderRadius: "12px", border: "none" }} />
+                      <Bar dataKey="steps" fill="url(#stepsGradient)" radius={[8, 8, 0, 0]} />
+                      <defs>
+                        <linearGradient id="stepsGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#10b981" />
+                          <stop offset="100%" stopColor="#059669" />
+                        </linearGradient>
+                      </defs>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </GlowCard>
+              </AnimatedSection>
+            </div>
+
+            {/* Charts Row 2 - Health Radar & Monthly Comparison */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <AnimatedSection animation="slideRight" delay={0.3}>
+                <GlowCard className="p-6" glowColor="rgba(168, 85, 247, 0.3)">
+                  <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                    <PieChart className="size-5 text-purple-500" />
+                    综合健康评估
+                  </h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <RadarChart data={radarData}>
+                      <PolarGrid stroke="#e5e7eb" />
+                      <PolarAngleAxis dataKey="metric" stroke="#6b7280" />
+                      <PolarRadiusAxis domain={[0, 100]} stroke="#6b7280" />
+                      <Radar name="健康指数" dataKey="value" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.6} />
+                      <Tooltip contentStyle={{ backgroundColor: "rgba(255,255,255,0.9)", borderRadius: "12px", border: "none" }} />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                  <div className="text-center mt-4">
+                    <div className="text-3xl font-bold text-purple-600">76分</div>
+                    <div className="text-sm text-gray-600">综合健康评分</div>
+                  </div>
+                </GlowCard>
+              </AnimatedSection>
+
+              <AnimatedSection animation="slideLeft" delay={0.3}>
+                <GlowCard className="p-6" glowColor="rgba(59, 130, 246, 0.3)">
+                  <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                    <BarChart3 className="size-5 text-blue-500" />
+                    本月数据对比
+                  </h3>
+                  <div className="space-y-4">
+                    {monthlyComparison.map((item, idx) => {
+                      const percentage = (item.current / item.max) * 100;
+                      const targetPercentage = (item.target / item.max) * 100;
+                      const isGood = item.current >= item.target;
+                      return (
+                        <div key={idx} className="space-y-2">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="font-medium">{item.metric}</span>
+                            <span className={`font-bold ${isGood ? "text-green-600" : "text-orange-600"}`}>
+                              {item.current} / {item.target}
+                            </span>
+                          </div>
+                          <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                              className="absolute h-full bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full transition-all duration-1000 animate-pulse"
+                              style={{ width: `${percentage}%` }}
+                            ></div>
+                            <div 
+                              className="absolute h-full w-0.5 bg-green-600"
+                              style={{ left: `${targetPercentage}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </GlowCard>
+              </AnimatedSection>
+            </div>
+
+            {/* 30-Day Trend Line */}
+            <AnimatedSection animation="slideUp" delay={0.4}>
+              <GlowCard className="p-6" glowColor="rgba(99, 102, 241, 0.3)">
+                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <Calendar className="size-5 text-indigo-500" />
+                  近30天健康趋势
+                </h3>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={trendData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    <XAxis dataKey="date" stroke="#6b7280" />
+                    <YAxis yAxisId="left" stroke="#6b7280" domain={[60, 80]} />
+                    <YAxis yAxisId="right" orientation="right" stroke="#6b7280" domain={[94, 100]} />
+                    <Tooltip contentStyle={{ backgroundColor: "rgba(255,255,255,0.9)", borderRadius: "12px", border: "none" }} />
+                    <Legend />
+                    <Line yAxisId="left" type="monotone" dataKey="heartRate" stroke="#ef4444" strokeWidth={2} dot={false} name="心率" />
+                    <Line yAxisId="right" type="monotone" dataKey="bloodOxygen" stroke="#3b82f6" strokeWidth={2} dot={false} name="血氧" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </GlowCard>
+            </AnimatedSection>
+
+            {/* Health Alerts */}
+            <AnimatedSection animation="blur" delay={0.5}>
+              <GlowCard className="p-6" glowColor="rgba(20, 184, 166, 0.3)">
+                <h3 className="text-xl font-bold mb-4">健康提醒</h3>
+                <StaggerContainer className="space-y-3">
+                  {[
+                    { type: "info", title: "运动提醒", message: "您已经连续坐了2小时，建议起身活动一下", time: "5分钟前", icon: Activity },
+                    { type: "success", title: "睡眠质量", message: "昨晚睡眠质量良好，深度睡眠占比32%", time: "今天 08:00", icon: Moon },
+                  ].map((alert, index) => {
+                    const Icon = alert.icon;
+                    return (
+                      <StaggerItem key={index} animation="slideRight">
+                        <div className="flex items-start gap-4 p-4 backdrop-blur-md bg-white/50 rounded-2xl hover:bg-white/60 transition-all">
+                          <div className={`size-12 rounded-xl flex items-center justify-center ${
+                            alert.type === "info" ? "bg-blue-100" : "bg-green-100"
+                          }`}>
+                            <Icon className={`size-6 ${alert.type === "info" ? "text-blue-600" : "text-green-600"}`} />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-bold mb-1">{alert.title}</h4>
+                            <p className="text-gray-600 text-sm mb-1">{alert.message}</p>
+                            <p className="text-xs text-gray-400">{alert.time}</p>
+                          </div>
+                        </div>
+                      </StaggerItem>
+                    );
+                  })}
+                </StaggerContainer>
+              </GlowCard>
+            </AnimatedSection>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

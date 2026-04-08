@@ -1,0 +1,481 @@
+import { useState } from "react";
+import { 
+  Users, 
+  Award, 
+  CheckCircle, 
+  Clock, 
+  MapPin, 
+  Heart,
+  Star,
+  TrendingUp,
+  UserCheck,
+  ClipboardCheck,
+  FileText,
+  Calendar,
+  Bell
+} from "lucide-react";
+import { Card, CardContent, CardHeader } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+
+export function Volunteer() {
+  const [activeTab, setActiveTab] = useState<"overview" | "register" | "tasks" | "records">("overview");
+  const [registrationStep, setRegistrationStep] = useState(1);
+
+  const stats = [
+    { label: "注册志愿者", value: "5,234", icon: Users, color: "text-blue-600" },
+    { label: "完成任务", value: "12,456", icon: CheckCircle, color: "text-green-600" },
+    { label: "服务时长", value: "38,920h", icon: Clock, color: "text-purple-600" },
+    { label: "救助人数", value: "8,763", icon: Heart, color: "text-red-600" },
+  ];
+
+  const certificationLevels = [
+    {
+      level: "初级志愿者",
+      badge: "🌱",
+      requirements: ["完成基础培训", "通过理论考试", "实操演练"],
+      benefits: ["基础任务接取", "志愿者证书", "保险保障"],
+      color: "border-green-500",
+    },
+    {
+      level: "中级志愿者",
+      badge: "🌟",
+      requirements: ["累计服务20小时", "完成进阶培训", "5次好评"],
+      benefits: ["优先任务选择", "培训补贴", "荣誉勋章"],
+      color: "border-blue-500",
+    },
+    {
+      level: "高级志愿者",
+      badge: "🏆",
+      requirements: ["累计服务50小时", "专业技能认证", "10次优秀评价"],
+      benefits: ["带队资格", "专项补贴", "推荐信"],
+      color: "border-purple-500",
+    },
+    {
+      level: "急救导师",
+      badge: "👨‍⚕️",
+      requirements: ["高级志愿者", "授课能力", "100小时服务"],
+      benefits: ["培训讲师", "导师津贴", "行业认可"],
+      color: "border-red-500",
+    },
+  ];
+
+  const availableTasks = [
+    {
+      id: 1,
+      title: "社区急救知识讲座",
+      location: "朝阳社区活动中心",
+      date: "2026-04-05",
+      time: "14:00-16:00",
+      volunteers: "需要3人",
+      level: "初级",
+      points: 20,
+      status: "招募中",
+    },
+    {
+      id: 2,
+      title: "老年人健康检查协助",
+      location: "幸福养老院",
+      date: "2026-04-08",
+      time: "09:00-12:00",
+      volunteers: "需要5人",
+      level: "中级",
+      points: 30,
+      status: "招募中",
+    },
+    {
+      id: 3,
+      title: "急救培训助教",
+      location: "市民活动中心",
+      date: "2026-04-10",
+      time: "10:00-17:00",
+      volunteers: "需要2人",
+      level: "高级",
+      points: 50,
+      status: "紧急",
+    },
+  ];
+
+  const myRecords = [
+    {
+      date: "2026-03-28",
+      task: "CPR培训协助",
+      hours: 4,
+      points: 40,
+      rating: 5,
+      feedback: "非常专业，讲解清晰",
+    },
+    {
+      date: "2026-03-20",
+      task: "社区健康咨询",
+      hours: 3,
+      points: 30,
+      rating: 5,
+      feedback: "热情耐心，服务周到",
+    },
+    {
+      date: "2026-03-15",
+      task: "急救设备维护",
+      hours: 2,
+      points: 20,
+      rating: 4,
+      feedback: "工作认真负责",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl p-8 shadow-2xl">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="size-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center">
+              <Users className="size-8 text-white" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900">社区急救志愿者平台</h1>
+              <p className="text-lg text-gray-600">加入我们，用专业技能守护社区健康</p>
+            </div>
+          </div>
+          <div className="flex gap-4 flex-wrap">
+            <button 
+              className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center gap-2"
+              onClick={() => setActiveTab("register")}
+            >
+              <UserCheck className="size-5" />
+              注册志愿者
+            </button>
+            <button 
+              className="px-6 py-3 backdrop-blur-md bg-white/50 border border-white/20 rounded-xl font-medium hover:bg-white/60 transition-all flex items-center gap-2"
+              onClick={() => setActiveTab("tasks")}
+            >
+              <ClipboardCheck className="size-5" />
+              查看任务
+            </button>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {stats.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div key={stat.label} className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all hover:scale-105">
+                <Icon className={`size-8 mx-auto mb-2 ${stat.color}`} />
+                <div className={`text-3xl font-bold mb-1 text-center ${stat.color}`}>
+                  {stat.value}
+                </div>
+                <div className="text-sm text-gray-600 text-center">{stat.label}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-2xl p-2 shadow-xl">
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { id: "overview", label: "平台概览", icon: Users },
+              { id: "register", label: "注册认证", icon: Award },
+              { id: "tasks", label: "接受任务", icon: ClipboardCheck },
+              { id: "records", label: "服务记录", icon: FileText },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl transition-all ${
+                    activeTab === tab.id
+                      ? "bg-gradient-to-r from-purple-500 to-pink-600 text-white shadow-lg"
+                      : "text-gray-700 hover:bg-white/50"
+                  }`}
+                >
+                  <Icon className="size-4" />
+                  <span className="font-medium hidden md:inline">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Content Based on Active Tab */}
+        <section className="container mx-auto px-4 pb-16">
+          {activeTab === "overview" && (
+            <div className="space-y-12">
+              {/* Hero Image */}
+              <Card className="overflow-hidden">
+                <div className="relative h-96">
+                  <ImageWithFallback
+                    src="https://images.unsplash.com/photo-1761666507437-9fb5a6ef7b0a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2b2x1bnRlZXIlMjBjb21tdW5pdHklMjBoZWxwaW5nfGVufDF8fHx8MTc3NDkxNjcwMnww&ixlib=rb-4.1.0&q=80&w=1080"
+                    alt="志愿者"
+                    className="size-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+                    <div className="p-8 text-white">
+                      <h2 className="text-3xl font-bold mb-2">成为社区守护者</h2>
+                      <p className="text-lg">用您的专业技能，为社区提供急救支持</p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Benefits */}
+              <div>
+                <h2 className="text-3xl font-bold text-center mb-8">志愿者权益</h2>
+                <div className="grid md:grid-cols-3 gap-6">
+                  {[
+                    { icon: Award, title: "专业认证", desc: "获得官方认证证书，提升个人价值" },
+                    { icon: TrendingUp, title: "技能提升", desc: "定期培训，不断提升急救技能" },
+                    { icon: Heart, title: "社会价值", desc: "帮助他人，获得成就感与认可" },
+                    { icon: Star, title: "积分奖励", desc: "完成任务获得积分，兑换礼品" },
+                    { icon: CheckCircle, title: "保险保障", desc: "服务期间提供意外保险" },
+                    { icon: FileText, title: "推荐信", desc: "优秀志愿者可获得推荐信" },
+                  ].map((benefit, index) => {
+                    const Icon = benefit.icon;
+                    return (
+                      <Card key={index} className="hover:shadow-lg transition-shadow">
+                        <CardContent className="p-6 text-center">
+                          <div className="size-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Icon className="size-8 text-purple-600" />
+                          </div>
+                          <h3 className="font-bold text-lg mb-2">{benefit.title}</h3>
+                          <p className="text-gray-600 text-sm">{benefit.desc}</p>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "register" && (
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-3xl font-bold text-center mb-8">志愿者注册与认证</h2>
+              
+              {/* Certification Levels */}
+              <div className="grid md:grid-cols-2 gap-6 mb-12">
+                {certificationLevels.map((cert, index) => (
+                  <Card key={index} className={`border-2 ${cert.color} hover:shadow-lg transition-shadow`}>
+                    <CardHeader className="bg-gray-50 border-b">
+                      <div className="flex items-center gap-3">
+                        <span className="text-4xl">{cert.badge}</span>
+                        <h3 className="text-xl font-bold">{cert.level}</h3>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6">
+                      <div className="mb-4">
+                        <h4 className="font-bold mb-2 flex items-center gap-2">
+                          <CheckCircle className="size-4 text-green-600" />
+                          认证要求
+                        </h4>
+                        <ul className="space-y-1 text-sm text-gray-600">
+                          {cert.requirements.map((req, i) => (
+                            <li key={i}>• {req}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="font-bold mb-2 flex items-center gap-2">
+                          <Star className="size-4 text-yellow-600" />
+                          权益福利
+                        </h4>
+                        <ul className="space-y-1 text-sm text-gray-600">
+                          {cert.benefits.map((benefit, i) => (
+                            <li key={i}>• {benefit}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Registration Form */}
+              <Card>
+                <CardHeader className="bg-purple-50 border-b">
+                  <h3 className="text-2xl font-bold">注册申请表</h3>
+                  <p className="text-sm text-gray-600">填写基本信息，开启志愿者之旅</p>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">姓名</label>
+                      <input
+                        type="text"
+                        placeholder="请输入您的真实姓名"
+                        className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">手机号</label>
+                      <input
+                        type="tel"
+                        placeholder="请输入手机号"
+                        className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">急救培训经历</label>
+                      <select className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option>无培训经历</option>
+                        <option>基础急救培训</option>
+                        <option>CPR认证</option>
+                        <option>专业医护背景</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">可服务时间</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {["工作日白天", "工作日晚上", "周末白天", "周末晚上"].map((time) => (
+                          <label key={time} className="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                            <input type="checkbox" className="size-4" />
+                            <span className="text-sm">{time}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <Button className="w-full bg-purple-600 hover:bg-purple-700" size="lg">
+                      提交申请
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === "tasks" && (
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-3xl font-bold text-center mb-8">可接受任务</h2>
+              
+              <div className="space-y-4">
+                {availableTasks.map((task) => (
+                  <Card key={task.id} className="hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <h3 className="text-xl font-bold">{task.title}</h3>
+                            <span className={`px-2 py-1 rounded-full text-xs ${
+                              task.status === "紧急" 
+                                ? "bg-red-100 text-red-700" 
+                                : "bg-green-100 text-green-700"
+                            }`}>
+                              {task.status}
+                            </span>
+                          </div>
+                          <div className="space-y-1 text-sm text-gray-600">
+                            <div className="flex items-center gap-2">
+                              <MapPin className="size-4" />
+                              {task.location}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Calendar className="size-4" />
+                              {task.date} {task.time}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Users className="size-4" />
+                              {task.volunteers}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-purple-600 mb-1">
+                            {task.points}
+                          </div>
+                          <div className="text-xs text-gray-500 mb-2">积分</div>
+                          <span className={`px-3 py-1 rounded-full text-xs ${
+                            task.level === "初级" ? "bg-green-100 text-green-700" :
+                            task.level === "中级" ? "bg-blue-100 text-blue-700" :
+                            "bg-purple-100 text-purple-700"
+                          }`}>
+                            {task.level}
+                          </span>
+                        </div>
+                      </div>
+                      <Button className="w-full bg-purple-600 hover:bg-purple-700">
+                        <Bell className="size-4 mr-2" />
+                        报名参加
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "records" && (
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-3xl font-bold text-center mb-8">我的服务记录</h2>
+              
+              {/* Summary */}
+              <div className="grid md:grid-cols-3 gap-6 mb-8">
+                <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+                  <CardContent className="p-6 text-center">
+                    <Clock className="size-8 mx-auto mb-2" />
+                    <div className="text-3xl font-bold mb-1">9小时</div>
+                    <div className="text-sm opacity-90">累计服务时长</div>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+                  <CardContent className="p-6 text-center">
+                    <Star className="size-8 mx-auto mb-2" />
+                    <div className="text-3xl font-bold mb-1">90积分</div>
+                    <div className="text-sm opacity-90">���计获得积分</div>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-pink-500 to-pink-600 text-white">
+                  <CardContent className="p-6 text-center">
+                    <Award className="size-8 mx-auto mb-2" />
+                    <div className="text-3xl font-bold mb-1">4.8分</div>
+                    <div className="text-sm opacity-90">平均评分</div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Records List */}
+              <div className="space-y-4">
+                {myRecords.map((record, index) => (
+                  <Card key={index} className="hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg mb-1">{record.task}</h3>
+                          <div className="text-sm text-gray-600">{record.date}</div>
+                        </div>
+                        <div className="flex gap-4 text-sm">
+                          <div className="text-center">
+                            <div className="font-bold text-blue-600">{record.hours}h</div>
+                            <div className="text-gray-500">时长</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="font-bold text-purple-600">{record.points}</div>
+                            <div className="text-gray-500">积分</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 mb-2">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`size-4 ${
+                              i < record.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-700">
+                        💬 {record.feedback}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

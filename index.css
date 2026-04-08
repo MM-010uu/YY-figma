@@ -1,0 +1,726 @@
+import { useState } from "react";
+import { 
+  GraduationCap, AlertCircle, Heart, Flame, Droplet, Wind, Bone, Pill, Bug, Sun,
+  Search, ChevronRight, Clock, BookOpen, Snowflake, Leaf, Flower,
+  CheckCircle, XCircle, TrendingUp, Users, Calendar, MapPin, ShoppingBag,  
+  Video, ThumbsUp, Star
+} from "lucide-react";
+import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+import { AnimatedSection, StaggerContainer, StaggerItem } from "../components/AnimatedSection";
+import { GlowButton, GlowCard } from "../components/GlowButton";
+
+export function Education() {
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<"courses" | "seasonal" | "selfcheck" | "lifestyle" | "products" | "lectures">("courses");
+  const [selfCheckModal, setSelfCheckModal] = useState<{disease: string; questions: Array<{q: string; a: boolean | null}>; step: number} | null>(null);
+  const [diagnosis, setDiagnosis] = useState<string | null>(null);
+
+  const tabs = [
+    { id: "courses", label: "急救课程", icon: GraduationCap },
+    { id: "seasonal", label: "季节指南", icon: Sun },
+    { id: "selfcheck", label: "疾病自查", icon: Heart },
+    { id: "lifestyle", label: "生活指导", icon: TrendingUp },
+    { id: "products", label: "产品推荐", icon: ShoppingBag },
+    { id: "lectures", label: "健康讲座", icon: Video },
+  ];
+
+  // 急救课程分类
+  const categories = [
+    {
+      id: "cardiac", title: "心脏急症", icon: Heart, color: "bg-gradient-to-br from-pink-500 to-red-600",
+      image: "https://images.unsplash.com/photo-1622115585848-1d5b6e8af4e4?w=800",
+      description: "心脏骤停、心肌梗死、心绞痛",
+      topics: [
+        { title: "CPR完整流程", time: "20分钟", level: "核心" },
+        { title: "AED使用详解", time: "15分钟", level: "核心" },
+        { title: "心肌梗死识别", time: "10分钟", level: "重要" },
+      ]
+    },
+    {
+      id: "choking", title: "窒息急救", icon: Wind, color: "bg-gradient-to-br from-cyan-500 to-blue-600",
+      image: "https://images.unsplash.com/photo-1730272752286-e7c73c3cb7cd?w=800",
+      description: "气道梗阻、海姆立克急救法",
+      topics: [
+        { title: "成人海姆立克急救法", time: "8分钟", level: "核心" },
+        { title: "婴幼儿窒息处理", time: "10分钟", level: "核心" },
+      ]
+    },
+    {
+      id: "bleeding", title: "出血控制", icon: Droplet, color: "bg-gradient-to-br from-red-600 to-pink-600",
+      image: "https://images.unsplash.com/photo-1761485172742-ec3457eef2d6?w=800",
+      description: "外出血、内出血、止血技巧",
+      topics: [
+        { title: "直接压迫止血法", time: "8分钟", level: "核心" },
+        { title: "止血带使用", time: "12分钟", level: "进阶" },
+      ]
+    },
+    {
+      id: "burns", title: "烧烫伤", icon: Flame, color: "bg-gradient-to-br from-orange-500 to-red-500",
+      image: "https://images.unsplash.com/photo-1600531105235-7a82db92fc46?w=800",
+      description: "热烫伤、化学烧伤、电击伤",
+      topics: [
+        { title: "烧烫伤分级判断", time: "10分钟", level: "基础" },
+        { title: "冷却与包扎技巧", time: "8分钟", level: "基础" },
+      ]
+    },
+    {
+      id: "injury", title: "外伤处理", icon: Bone, color: "bg-gradient-to-br from-blue-500 to-indigo-600",
+      image: "https://images.unsplash.com/photo-1762347920674-13d8bca6cbb4?w=800",
+      description: "骨折、扭伤、脱臼、切割伤",
+      topics: [
+        { title: "骨折固定与搬运", time: "15分钟", level: "重要" },
+        { title: "关节扭伤处理", time: "8分钟", level: "基础" },
+      ]
+    },
+    {
+      id: "environmental", title: "环境急症", icon: Sun, color: "bg-gradient-to-br from-yellow-500 to-orange-600",
+      image: "https://images.unsplash.com/photo-1587657219379-6e2caff93239?w=800",
+      description: "中暑、低体温、溺水",
+      topics: [
+        { title: "中暑识别与降温", time: "10分钟", level: "基础" },
+        { title: "溺水急救", time: "15分钟", level: "核心" },
+      ]
+    },
+  ];
+
+  // 季节性健康指南
+  const seasonalGuides = [
+    {
+      season: "春季", icon: Flower, color: "from-green-400 to-emerald-500",
+      image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800",
+      tips: ["预防花粉过敏", "春季传染病防控", "户外运动注意事项", "调节作息时间"],
+      desc: "万物复苏，注意预防过敏和传染病"
+    },
+    {
+      season: "夏季", icon: Sun, color: "from-orange-400 to-red-500",
+      image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800",
+      tips: ["预防中暑", "防晒护肤", "食品卫生", "游泳安全"],
+      desc: "高温炎热，重点防暑降温和食品安全"
+    },
+    {
+      season: "秋季", icon: Leaf, color: "from-yellow-400 to-orange-500",
+      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",
+      tips: ["秋季养肺", "预防感冒", "皮肤保湿", "合理进补"],
+      desc: "秋高气爽，注意养肺润燥"
+    },
+    {
+      season: "冬季", icon: Snowflake, color: "from-blue-400 to-cyan-500",
+      image: "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=800",
+      tips: ["预防流感", "防寒保暖", "心血管保护", "室内通风"],
+      desc: "寒冷干燥，重点保暖和预防流感"
+    }
+  ];
+
+  // 常见疾病自查
+  const selfCheckDiseases = [
+    {
+      name: "高血压", icon: "💓", color: "from-red-500 to-pink-500",
+      symptoms: ["头晕", "头痛", "心悸", "耳鸣"],
+      riskFactors: ["家族史", "肥胖", "高盐饮食", "缺乏运动"],
+      suggestions: "建议定期测量血压，保持健康生活方式",
+      severity: "需定期监测",
+      questions: [
+        "您是否经常感到头晕或头痛？",
+        "您的家族中是否有高血压病史？",
+        "您是否经常食用高盐食物？",
+        "您是否有超重或肥胖？",
+        "您是否经常感到心悸或胸闷？"
+      ]
+    },
+    {
+      name: "糖尿病", icon: "🩺", color: "from-blue-500 to-cyan-500",
+      symptoms: ["多饮", "多尿", "多食", "体重下降"],
+      riskFactors: ["家族史", "肥胖", "久坐", "高糖饮食"],
+      suggestions: "建议检测空腹血糖和糖化血红蛋白",
+      severity: "需定期监测",
+      questions: [
+        "您是否经常感到口渴，饮水量明显增加？",
+        "您是否尿频，尤其是夜间？",
+        "您是否总是感到饥饿，食量增加？",
+        "您的家族中是否有糖尿病病史？",
+        "您是否体重不明原因下降？"
+      ]
+    },
+    {
+      name: "颈椎病", icon: "🦴", color: "from-purple-500 to-indigo-500",
+      symptoms: ["颈部疼痛", "头晕", "手臂麻木", "肩部酸痛"],
+      riskFactors: ["久坐", "低头玩手机", "姿势不良", "缺乏运动"],
+      suggestions: "注意坐姿，定时活动颈部，加强锻炼",
+      severity: "注意预防",
+      questions: [
+        "您是否经常长时间低头使用电子设备？",
+        "您是否经常感到颈部疼痛或僵硬？",
+        "您是否有手臂麻木或无力的情况？",
+        "您是否经常感到头晕或眼花？",
+        "您是否每天久坐超过6小时？"
+      ]
+    },
+    {
+      name: "失眠", icon: "😴", color: "from-indigo-500 to-purple-500",
+      symptoms: ["入睡困难", "易醒", "早醒", "睡眠质量差"],
+      riskFactors: ["压力大", "焦虑", "作息不规律", "睡前刺激"],
+      suggestions: "建立规律作息，放松训练，必要时就医",
+      severity: "注意预防",
+      questions: [
+        "您是否经常难以入睡，躺床超过30分钟？",
+        "您是否夜间容易醒来，难以再次入睡？",
+        "您是否经常过早醒来，无法继续睡眠？",
+        "您醒来后是否感到疲惫，睡眠质量差？",
+        "您是否有压力大或焦虑的情况？"
+      ]
+    }
+  ];
+
+  const startSelfCheck = (disease: typeof selfCheckDiseases[0]) => {
+    setSelfCheckModal({
+      disease: disease.name,
+      questions: disease.questions.map(q => ({q, a: null})),
+      step: 0
+    });
+    setDiagnosis(null);
+  };
+
+  const answerQuestion = (answer: boolean) => {
+    if (!selfCheckModal) return;
+    const updated = {...selfCheckModal};
+    updated.questions[updated.step].a = answer;
+    if (updated.step < updated.questions.length - 1) {
+      updated.step++;
+      setSelfCheckModal(updated);
+    } else {
+      // 生成诊断
+      const yesCount = updated.questions.filter(q => q.a === true).length;
+      const total = updated.questions.length;
+      const percentage = (yesCount / total) * 100;
+
+      let result = "";
+      if (percentage >= 60) {
+        result = `根据您的回答，您有${yesCount}项症状或风险因素符合，建议尽快前往医院进行专业检查和诊断。`;
+      } else if (percentage >= 40) {
+        result = `根据您的回答，您有${yesCount}项症状或风险因素符合，建议注意观察，如症状加重请及时就医。`;
+      } else {
+        result = `根据您的回答，您有${yesCount}项症状或风险因素符合，目前风险较低，但仍需保持健康生活方式，定期体检。`;
+      }
+
+      setDiagnosis(result);
+    }
+  };
+
+  const closeSelfCheckModal = () => {
+    setSelfCheckModal(null);
+    setDiagnosis(null);
+  };
+
+  // 健康生活方式指导
+  const lifestyleGuides = [
+    {
+      category: "饮食营养", icon: "🥗", color: "from-green-500 to-emerald-600",
+      tips: [
+        { title: "均衡膳食", desc: "每天摄入12种以上食物，每周25种以上" },
+        { title: "多吃蔬果", desc: "每天蔬菜300-500g，水果200-350g" },
+        { title: "控制油盐糖", desc: "每天盐<6g，油25-30g，糖<50g" },
+        { title: "充足饮水", desc: "每天1500-1700ml，少量多次" }
+      ]
+    },
+    {
+      category: "运动健身", icon: "🏃", color: "from-blue-500 to-cyan-600",
+      tips: [
+        { title: "有氧运动", desc: "每周150分钟中等强度或75分钟高强度" },
+        { title: "力量训练", desc: "每周2-3次，锻炼主要肌群" },
+        { title: "柔韧性训练", desc: "每天拉伸10-15分钟" },
+        { title: "减少久坐", desc: "每小时起身活动5-10分钟" }
+      ]
+    },
+    {
+      category: "睡眠作息", icon: "😴", color: "from-purple-500 to-pink-600",
+      tips: [
+        { title: "规律作息", desc: "每天同一时间睡觉和起床" },
+        { title: "睡眠时长", desc: "成人每天7-9小时" },
+        { title: "睡前准备", desc: "睡前1小时避免电子设备" },
+        { title: "睡眠环境", desc: "安静、黑暗、凉爽的卧室" }
+      ]
+    },
+    {
+      category: "心理健康", icon: "💚", color: "from-teal-500 to-green-600",
+      tips: [
+        { title: "压力管理", desc: "学习放松技巧，如冥想、深呼吸" },
+        { title: "社交联系", desc: "保持与家人朋友的联系" },
+        { title: "兴趣爱好", desc: "培养积极的兴趣爱好" },
+        { title: "寻求帮助", desc: "遇到困难及时寻求专业帮助" }
+      ]
+    }
+  ];
+
+  // 健康产品推荐
+  const healthProducts = [
+    {
+      name: "家庭急救包", category: "急救用品",
+      image: "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=400",
+      features: ["医用绷带", "消毒用品", "急救药品", "体温计"],
+      price: "¥199", rating: 4.8, reviews: 1256
+    },
+    {
+      name: "智能血压计", category: "健康监测",
+      image: "https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?w=400",
+      features: ["智能测量", "数据记录", "APP同步", "语音播报"],
+      price: "¥299", rating: 4.9, reviews: 3421
+    },
+    {
+      name: "智能手环", category: "健康监测",
+      image: "https://images.unsplash.com/photo-1557438159-51eec7a6c9e8?w=400",
+      features: ["心率监测", "睡眠追踪", "运动记录", "久坐提醒"],
+      price: "¥399", rating: 4.7, reviews: 8765
+    },
+    {
+      name: "AED训练器", category: "培训设备",
+      image: "https://images.unsplash.com/photo-1768552570511-da7813039445?w=400",
+      features: ["真实模拟", "语音指导", "反复练习", "安全可靠"],
+      price: "¥1299", rating: 4.9, reviews: 542
+    }
+  ];
+
+  // 健康讲座信息
+  const lectures = [
+    {
+      title: "心肺复苏（CPR）标准流程培训", speaker: "李医生", organization: "市中心医院",
+      date: "2026年4月15日", time: "14:00-16:00", location: "社区活动中心",
+      type: "线下讲座", seats: "剩余23个名额",
+      image: "https://images.unsplash.com/photo-1560439514-4e9645039924?w=400",
+      status: "报名中"
+    },
+    {
+      title: "春季常见传染病预防", speaker: "张主任", organization: "疾控中心",
+      date: "2026年4月18日", time: "19:00-20:30", location: "线上直播",
+      type: "在线讲座", seats: "无限制",
+      image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400",
+      status: "报名中"
+    },
+    {
+      title: "家庭急救技能实操训练", speaker: "王护士长", organization: "红十字会",
+      date: "2026年4月22日", time: "09:00-17:00", location: "培训中心",
+      type: "实操培训", seats: "剩余5个名额",
+      image: "https://images.unsplash.com/photo-1622115297822-a3798fdbe1f6?w=400",
+      status: "火热报名"
+    },
+    {
+      title: "老年人健康管理讲座", speaker: "陈教授", organization: "社区卫生服务中心",
+      date: "2026年4月25日", time: "10:00-11:30", location: "社区卫生服务中心",
+      type: "线下讲座", seats: "剩余48个名额",
+      image: "https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?w=400",
+      status: "报名中"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <AnimatedSection animation="blur">
+          <div className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl p-8 shadow-2xl">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="size-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                <GraduationCap className="size-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-4xl font-bold text-gray-900">健康知识科普中心</h1>
+                <p className="text-lg text-gray-600">系统学习健康知识，守护美好生活</p>
+              </div>
+            </div>
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="搜索健康知识..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white/50 backdrop-blur-md border border-white/20 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              />
+            </div>
+          </div>
+        </AnimatedSection>
+
+        {/* Tab Navigation */}
+        <div className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-2xl p-2 shadow-xl">
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`flex flex-col md:flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl transition-all ${
+                    activeTab === tab.id
+                      ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg"
+                      : "text-gray-700 hover:bg-white/50"
+                  }`}
+                >
+                  <Icon className="size-5" />
+                  <span className="font-medium text-sm">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === "courses" && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {categories.map((category) => {
+                const Icon = category.icon;
+                const isSelected = selectedCategory === category.id;
+                return (
+                  <div 
+                    key={category.id} 
+                    className={`backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all hover:scale-105 cursor-pointer ${
+                      isSelected ? "ring-2 ring-blue-500" : ""
+                    }`}
+                    onClick={() => setSelectedCategory(isSelected ? null : category.id)}
+                  >
+                    <div className="relative h-48 overflow-hidden">
+                      <ImageWithFallback src={category.image} alt={category.title} className="size-full object-cover" />
+                      <div className={`absolute inset-0 ${category.color} opacity-70`}></div>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6">
+                        <Icon className="size-16 mb-3" />
+                        <h3 className="font-bold text-2xl">{category.title}</h3>
+                      </div>
+                    </div>
+                    <div className="p-6">
+                      <p className="text-gray-600 mb-4">{category.description}</p>
+                      {isSelected && (
+                        <div className="space-y-2 border-t border-white/20 pt-4">
+                          {category.topics.map((topic, idx) => (
+                            <div key={idx} className="flex items-center justify-between p-3 backdrop-blur-md bg-white/50 rounded-xl">
+                              <div className="flex-1">
+                                <div className="font-medium">{topic.title}</div>
+                                <div className="flex items-center gap-3 text-xs text-gray-500 mt-1">
+                                  <span className="flex items-center gap-1"><Clock className="size-3" />{topic.time}</span>
+                                  <span className={`px-2 py-0.5 rounded-full ${
+                                    topic.level === "核心" ? "bg-red-100 text-red-700" :
+                                    topic.level === "重要" ? "bg-orange-100 text-orange-700" : "bg-green-100 text-green-700"
+                                  }`}>{topic.level}</span>
+                                </div>
+                              </div>
+                              <ChevronRight className="size-5 text-gray-400" />
+                            </div>
+                          ))}
+                          <button className="w-full mt-2 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium">
+                            开始学习 →
+                          </button>
+                        </div>
+                      )}
+                      {!isSelected && (
+                        <div className="flex items-center justify-between text-sm text-gray-500">
+                          <span>{category.topics.length} 个学习主题</span>
+                          <ChevronRight className="size-5" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "seasonal" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {seasonalGuides.map((guide) => {
+              const Icon = guide.icon;
+              return (
+                <div key={guide.season} className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all hover:scale-105">
+                  <div className="relative h-56 overflow-hidden">
+                    <ImageWithFallback src={guide.image} alt={guide.season} className="size-full object-cover" />
+                    <div className={`absolute inset-0 bg-gradient-to-br ${guide.color} opacity-70`}></div>
+                    <div className="absolute inset-0 flex items-center justify-center text-white">
+                      <div className="text-center">
+                        <Icon className="size-20 mx-auto mb-4" />
+                        <h3 className="text-4xl font-bold">{guide.season}健康指南</h3>
+                        <p className="mt-2 text-lg opacity-90">{guide.desc}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <h4 className="font-bold text-lg mb-4">健康要点</h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      {guide.tips.map((tip, idx) => (
+                        <div key={idx} className="flex items-center gap-2 p-3 backdrop-blur-md bg-white/50 rounded-xl">
+                          <CheckCircle className="size-5 text-green-500 flex-shrink-0" />
+                          <span className="text-sm">{tip}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {activeTab === "selfcheck" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {selfCheckDiseases.map((disease) => (
+              <div key={disease.name} className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className={`size-16 bg-gradient-to-br ${disease.color} rounded-2xl flex items-center justify-center text-3xl`}>
+                    {disease.icon}
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold text-gray-900">{disease.name}</h3>
+                    <span className={`text-sm px-3 py-1 rounded-full ${
+                      disease.severity === "需定期监测" ? "bg-orange-100 text-orange-700" : "bg-blue-100 text-blue-700"
+                    }`}>{disease.severity}</span>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-bold mb-2 flex items-center gap-2">
+                      <AlertCircle className="size-5 text-red-500" />
+                      常见症状
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {disease.symptoms.map((symptom, idx) => (
+                        <span key={idx} className="backdrop-blur-sm bg-red-50 text-red-700 px-3 py-1 rounded-full text-sm">
+                          {symptom}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-bold mb-2 flex items-center gap-2">
+                      <TrendingUp className="size-5 text-blue-500" />
+                      风险因素
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {disease.riskFactors.map((factor, idx) => (
+                        <span key={idx} className="backdrop-blur-sm bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm">
+                          {factor}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="backdrop-blur-md bg-green-50 border border-green-200 rounded-xl p-4">
+                    <h4 className="font-bold text-green-800 mb-2">建议</h4>
+                    <p className="text-sm text-green-700">{disease.suggestions}</p>
+                  </div>
+                  <GlowButton
+                    variant="primary"
+                    size="lg"
+                    className="w-full"
+                    onClick={() => startSelfCheck(disease)}
+                  >
+                    <Heart className="size-5" />
+                    开始自查
+                  </GlowButton>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === "lifestyle" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {lifestyleGuides.map((guide) => (
+              <div key={guide.category} className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl overflow-hidden shadow-xl">
+                <div className={`bg-gradient-to-r ${guide.color} p-6 text-white`}>
+                  <div className="flex items-center gap-4">
+                    <div className="text-5xl">{guide.icon}</div>
+                    <h3 className="text-2xl font-bold">{guide.category}</h3>
+                  </div>
+                </div>
+                <div className="p-6 space-y-3">
+                  {guide.tips.map((tip, idx) => (
+                    <div key={idx} className="backdrop-blur-md bg-white/50 border border-white/20 rounded-xl p-4 hover:bg-white/60 transition-all">
+                      <h4 className="font-bold text-gray-900 mb-1">{tip.title}</h4>
+                      <p className="text-sm text-gray-600">{tip.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === "products" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {healthProducts.map((product) => (
+              <div key={product.name} className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all hover:scale-105">
+                <div className="relative h-48 overflow-hidden">
+                  <ImageWithFallback src={product.image} alt={product.name} className="size-full object-cover" />
+                </div>
+                <div className="p-6">
+                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">{product.category}</span>
+                  <h3 className="font-bold text-lg mt-2 mb-3">{product.name}</h3>
+                  <div className="space-y-2 mb-4">
+                    {product.features.map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-2 text-sm text-gray-600">
+                        <CheckCircle className="size-4 text-green-500" />
+                        <span>{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between border-t border-white/20 pt-4">
+                    <div>
+                      <div className="text-2xl font-bold text-red-600">{product.price}</div>
+                      <div className="flex items-center gap-1 text-xs text-gray-500">
+                        <Star className="size-3 fill-yellow-400 text-yellow-400" />
+                        <span>{product.rating}</span>
+                        <span>({product.reviews})</span>
+                      </div>
+                    </div>
+                    <button className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl text-sm font-medium hover:opacity-90">
+                      查看详情
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === "lectures" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {lectures.map((lecture) => (
+              <div key={lecture.title} className="backdrop-blur-xl bg-white/40 border border-white/20 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all">
+                <div className="relative h-48 overflow-hidden">
+                  <ImageWithFallback src={lecture.image} alt={lecture.title} className="size-full object-cover" />
+                  <div className="absolute top-4 right-4 backdrop-blur-md bg-white/30 px-3 py-1 rounded-full text-white text-sm font-medium border border-white/20">
+                    {lecture.type}
+                  </div>
+                  <div className="absolute bottom-4 left-4 backdrop-blur-md bg-green-500/80 px-3 py-1 rounded-full text-white text-sm font-medium">
+                    {lecture.status}
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="font-bold text-xl mb-3 text-gray-900">{lecture.title}</h3>
+                  <div className="space-y-2 text-sm text-gray-600 mb-4">
+                    <div className="flex items-center gap-2">
+                      <Users className="size-4" />
+                      <span>{lecture.speaker} · {lecture.organization}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="size-4" />
+                      <span>{lecture.date} {lecture.time}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="size-4" />
+                      <span>{lecture.location}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="size-4" />
+                      <span className="text-orange-600 font-medium">{lecture.seats}</span>
+                    </div>
+                  </div>
+                  <button className="w-full py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:opacity-90 transition-opacity">
+                    立即报名
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Self-Check Modal */}
+        {selfCheckModal && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="max-w-2xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden">
+              <div className="bg-gradient-to-r from-teal-600 to-cyan-600 p-6 text-white">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-bold">{selfCheckModal.disease} 自查问卷</h3>
+                  <button onClick={closeSelfCheckModal} className="size-8 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors">
+                    <XCircle className="size-6" />
+                  </button>
+                </div>
+                {!diagnosis && (
+                  <div className="mt-4">
+                    <div className="flex items-center gap-2 text-sm opacity-90">
+                      <span>进度: {selfCheckModal.step + 1} / {selfCheckModal.questions.length}</span>
+                    </div>
+                    <div className="w-full h-2 bg-white/20 rounded-full mt-2 overflow-hidden">
+                      <div
+                        className="h-full bg-white transition-all duration-300"
+                        style={{width: `${((selfCheckModal.step + 1) / selfCheckModal.questions.length) * 100}%`}}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-8">
+                {!diagnosis ? (
+                  <div className="space-y-6">
+                    <div className="text-center">
+                      <div className="size-16 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold">
+                        {selfCheckModal.step + 1}
+                      </div>
+                      <h4 className="text-2xl font-bold text-gray-900 mb-2">
+                        {selfCheckModal.questions[selfCheckModal.step].q}
+                      </h4>
+                      <p className="text-gray-600">请根据您的实际情况回答</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <button
+                        onClick={() => answerQuestion(true)}
+                        className="p-6 rounded-2xl border-2 border-green-200 hover:border-green-500 hover:bg-green-50 transition-all group"
+                      >
+                        <CheckCircle className="size-12 text-green-500 mx-auto mb-3 group-hover:scale-110 transition-transform" />
+                        <span className="text-xl font-bold text-gray-900">是</span>
+                      </button>
+                      <button
+                        onClick={() => answerQuestion(false)}
+                        className="p-6 rounded-2xl border-2 border-gray-200 hover:border-gray-400 hover:bg-gray-50 transition-all group"
+                      >
+                        <XCircle className="size-12 text-gray-400 mx-auto mb-3 group-hover:scale-110 transition-transform" />
+                        <span className="text-xl font-bold text-gray-900">否</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <div className="text-center">
+                      <div className="size-20 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <CheckCircle className="size-12 text-white" />
+                      </div>
+                      <h4 className="text-2xl font-bold text-gray-900 mb-2">自查完成</h4>
+                    </div>
+
+                    <div className="backdrop-blur-xl bg-teal-50 border border-teal-200 rounded-2xl p-6">
+                      <h5 className="font-bold text-lg text-gray-900 mb-3">诊断结果</h5>
+                      <p className="text-gray-700 leading-relaxed mb-4">{diagnosis}</p>
+                      <div className="backdrop-blur-md bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+                        <p className="text-sm text-yellow-800">
+                          <AlertCircle className="size-4 inline-block mr-1" />
+                          <strong>免责声明：</strong>本自查结果仅供参考，不能替代专业医疗诊断。如有身体不适，请及时前往医院进行详细检查。
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <button
+                        onClick={closeSelfCheckModal}
+                        className="flex-1 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-xl font-medium hover:opacity-90 transition-opacity"
+                      >
+                        关闭
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelfCheckModal({...selfCheckModal, step: 0, questions: selfCheckModal.questions.map(q => ({...q, a: null}))});
+                          setDiagnosis(null);
+                        }}
+                        className="flex-1 py-3 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300 transition-colors"
+                      >
+                        重新自查
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
